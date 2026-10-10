@@ -47,6 +47,14 @@ _DB_SCHEMA = """
         FOREIGN KEY (app_id, product_id) REFERENCES app_products
         FOREIGN KEY (app_module_id) REFERENCES app_modules
     );
+    CREATE TABLE module_families (
+        module_type_id INTEGER NOT NULL,
+        family_name TEXT NOT NULL,
+        app_id INTEGER NOT NULL,
+        product_names TEXT NOT NULL,
+        aliases TEXT NOT NULL,
+        PRIMARY KEY (module_type_id, family_name, app_id, product_names)
+    )
 """
 
 APPS = { 
