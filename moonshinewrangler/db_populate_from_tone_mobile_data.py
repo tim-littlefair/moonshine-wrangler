@@ -46,6 +46,10 @@ def __get_module_nodes(product_node, module_type_name):
         ( product_modules, ) = _mobile_json_objects(f"productFamily-gtx")
     elif product_name == "rumble":
         ( product_modules, ) = _mobile_json_objects(f"productFamily-rumble")
+    elif product_name == "mmp":
+        ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang-micro-plus")
+    elif product_name == "mustang-ltx":
+        ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang-ltx")
     else:
         ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang")
     dspunits_for_type = None
@@ -70,25 +74,25 @@ def __get_module_nodes(product_node, module_type_name):
     for du in dspunits_for_type:
         merged_modules = {}
         trimmed_module_name = du["FenderId"].replace("DUBS_","").replace("ACD_","").replace("Mustang","").replace("Reverb","")
-        merged_modules[_MODULE_NAME_WITHOUT_PREFIX] = trimmed_module_name
+        merged_modules[_MODULE_NAME_WITHOUT_PREFIX] = du["FenderId"]
         merged_modules[_MODULE_TYPE_NAME] = module_type_name
-        merged_modules[_ALIAS_FROM_ML] = du["menuName18Max"]
+        merged_modules[_ALIAS_FROM_ML] = du.get("menuName18Max",trimmed_module_name)
         product_modules += [ merged_modules ]
     return product_modules
 
 
-_next_lt_module_id = 7201
-_LT_MODULE_NAMES_TO_TYPES_AND_IDS = {}
+_next_mobile_module_id = 7201
+_MOBILE_MODULE_NAMES_TO_TYPES_AND_IDS = {}
 def __get_module_name_and_id(module_node):
-    global _next_lt_module_id
-    lt_module_key = ( 
+    global _next_mobile_module_id
+    module_key = ( 
         module_node[_MODULE_TYPE_NAME], 
         module_node[_MODULE_NAME_WITHOUT_PREFIX]
     )
-    if  lt_module_key not in _LT_MODULE_NAMES_TO_TYPES_AND_IDS.keys():
-        _LT_MODULE_NAMES_TO_TYPES_AND_IDS[lt_module_key] = _next_lt_module_id
-        _next_lt_module_id +=1
-    return (lt_module_key[1], _LT_MODULE_NAMES_TO_TYPES_AND_IDS[lt_module_key])
+    if  module_key not in _MOBILE_MODULE_NAMES_TO_TYPES_AND_IDS.keys():
+        _MOBILE_MODULE_NAMES_TO_TYPES_AND_IDS[module_key] = _next_mobile_module_id
+        _next_mobile_module_id +=1
+    return (module_key[1], _MOBILE_MODULE_NAMES_TO_TYPES_AND_IDS[module_key])
 
 
 def _mobile_json_objects(fname_prefix):

@@ -31,7 +31,6 @@ def populate_tone_lt_product_metadata(cxn, extracted_json_dir):
     # modules extracted from the app installer.
     _get_product_nodes = lambda root_node: ( (6101, "mustang-lt"), (6102, "rumble-lt") )
     _get_product_name_and_id = lambda product_node: product_node
-
     _get_module_nodes = lambda product_node, module_type_name: __get_module_nodes(product_node, module_type_name)
     _get_module_name_and_id = lambda module_node: __get_module_name_and_id(module_node)
     _get_module_aliases = lambda module_node: module_node[_ALIAS_FROM_ML]
@@ -109,11 +108,12 @@ def __get_module_nodes(product_node, module_type_name):
             _missing_modules += [ (product_name,module_type_name,du["FenderId"],), ]
             continue
         merged_modules = _merge_module_objects(candidate_module_dicts)
-        merged_modules[_MODULE_NAME_WITHOUT_PREFIX] = trimmed_module_name
+        merged_modules[_MODULE_NAME_WITHOUT_PREFIX] = du["FenderId"]
         merged_modules[_MODULE_TYPE_NAME] = module_type_name
         merged_modules[_ALIAS_FROM_ML] = du["menuName18Max"]
         product_modules += [ merged_modules ]
     return  product_modules
+
 
 _next_lt_module_id = 7101
 _LT_MODULE_NAMES_TO_TYPES_AND_IDS = {}

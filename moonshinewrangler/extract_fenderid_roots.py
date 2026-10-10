@@ -77,11 +77,26 @@ def group_fids_into_families(all_fid_roots):
         fid_families[next_fid_root] = variants
     return fid_families
 
-if __name__ == "__main__":
+def extract_families():
     all_fid_roots = extract_fenderid_roots()
     fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
-    fid_families = group_fids_into_families(fid_roots_sorted_by_length)
+    return group_fids_into_families(fid_roots_sorted_by_length)
+
+
+def insert_family_records(cxn, family_name):
+    am_rows = cxn.execute(
+        f"SELECT * from app_modules WHERE app_module_name like '%{family_name}%';"
+    )
+    for row in am_rows:
+        print(row)
+
+
+if __name__ == "__main__":
+    fid_families = extract_families()
     print("\n".join(sorted(fid_families.keys())))
     print(len(fid_families.keys()))
+    for family_name in fid_families.keys():
+        insert_family_records(family_name)
+    
 
 

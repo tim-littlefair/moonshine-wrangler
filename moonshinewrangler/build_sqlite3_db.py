@@ -7,6 +7,7 @@ from db_schema_and_constants import APPS, create_db_schema, populate_constant_ta
 from db_populate_from_fuse_data import populate_fuse_product_metadata
 from db_populate_from_tone_lt_data import populate_tone_lt_product_metadata
 from db_populate_from_tone_mobile_data import populate_tone_mobile_product_metadata
+from extract_fenderid_roots import extract_families, insert_family_records
 
 def dump(cxn):
     for tbl in ( 
@@ -27,8 +28,14 @@ if __name__ == "__main__":
         populate_tone_mobile_product_metadata(cxn,"./_work/tone_mobile_data")        
         populate_tone_lt_product_metadata(cxn,"./_work/tone_lt_data")
         populate_fuse_product_metadata(cxn,"_work/fuse_data/all_products.xml")
-        dump(cxn)
+        #dump(cxn)
+
+        fid_families = extract_families()
+        #print("X",fid_families,"Y")
+        for family_name in sorted(fid_families.keys()):
+            print(family_name)
+            insert_family_records(cxn, family_name)
     except:
         traceback.print_exc()
-        dump(cxn)
+        #dump(cxn)
 
