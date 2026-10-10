@@ -6,6 +6,7 @@ import os
 import shutil
 import re
 import subprocess
+import sqlite3
 import sys
 
 _TONE_LT_FILES = "./_work/tone_lt_data/module-list-*.json"
@@ -85,10 +86,53 @@ def extract_families():
 
 def insert_family_records(cxn, family_name):
     am_rows = cxn.execute(
-        f"SELECT * from app_modules WHERE app_module_name like '%{family_name}%';"
+        "SELECT * FROM app_modules WHERE app_module_name like ?;",
+        (f"%{family_name}%",)
     )
     for row in am_rows:
-        print(row)
+        cxn.execute(
+            "INSERT INTO module_families VALUES (?, ?, ?, ?, ?, ?)",
+            (row[0], row[1], row[2], row[3], row[4], family_name, )
+        )
+
+def list_isolated_module_records(cxn, family_names):
+
+    imr_rows = cxn.execute("""
+        SELECT * FROM app_modules am
+        WHERE app_module_id NOT IN ( 
+            SELECT app_module_id 
+            FROM module_families mf
+            WHERE MF.module_type_id = am.module_type_id
+        )
+        ORDER BY module_type_id, app_module_id
+    """)
+    for row in imr_rows:
+        all_names = f"{row[2]};{row[4]}"
+        for name in all_names.split(";"):
+            name = re.sub(r"[\ \-']","",name)
+            name = re.sub("Fender","",name)
+            #print("trying", name)
+            candidate_families = [
+                fn for fn in family_names
+                if name in fn
+            ]
+            if len(candidate_families) == 1:
+                cxn.execute(
+                    "INSERT INTO module_families VALUES (?, ?, ?, ?, ?, ?)",
+                    (row[0], row[1], row[2], row[3], row[4], candidate_families[0], )
+                )
+                break
+    imr_rows = cxn.execute("""
+        SELECT * FROM app_modules am
+        WHERE app_module_id NOT IN ( 
+            SELECT app_module_id 
+            FROM module_families mf
+            WHERE MF.module_type_id = am.module_type_id
+        )
+        ORDER BY module_type_id, app_module_id
+    """)
+    for row in imr_rows:
+        print("X",row,"Y")
 
 
 if __name__ == "__main__":
