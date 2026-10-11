@@ -7,7 +7,7 @@ from db_schema_and_constants import APPS, create_db_schema, populate_constant_ta
 from db_populate_from_fuse_data import populate_fuse_product_metadata
 from db_populate_from_tone_lt_data import populate_tone_lt_product_metadata
 from db_populate_from_tone_mobile_data import populate_tone_mobile_product_metadata
-from extract_fenderid_roots import extract_families, insert_family_records, list_isolated_module_records
+from extract_fenderid_roots import extract_families, insert_family_records, add_fuse_modules_to_families
 
 def dump(cxn):
     for tbl in ( 
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     if os.path.exists(_DB_DIR) is False:
         os.mkdir(_DB_DIR)
     cxn = create_db_schema()
-    cxn.autocommit = True
+    #cxn.autocommit = True
     try:
         populate_constant_tables(cxn)
         populate_tone_mobile_product_metadata(cxn,"./_work/tone_mobile_data")        
@@ -34,7 +34,8 @@ if __name__ == "__main__":
         fid_families = extract_families()
         for family_name in sorted(fid_families.keys()):
             insert_family_records(cxn, family_name)
-        list_isolated_module_records(cxn, fid_families.keys())
+        print(fid_families.keys())
+        add_fuse_modules_to_families(cxn, fid_families.keys())
     except:
         traceback.print_exc()
         #dump(cxn)

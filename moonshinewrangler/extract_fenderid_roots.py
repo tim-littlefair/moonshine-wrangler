@@ -95,9 +95,22 @@ def insert_family_records(cxn, family_name):
             (row[0], row[1], row[2], row[3], row[4], family_name, )
         )
 
-def list_isolated_module_records(cxn, family_names):
+def link_fuse_module_to_family(cxn, family_names, module_type_id, fuse_module_id, family_name):
+    if family_name not in family_names:
+        print(f"Family name not found: {family_name}")
+        return
+    (row,) = cxn.execute("""
+        SELECT * FROM app_modules 
+        WHERE module_type_id=? 
+        AND app_module_id=?
+    """,(module_type_id, fuse_module_id))
+    cxn.execute(
+        "INSERT INTO module_families VALUES (?, ?, ?, ?, ?, ?)",
+        (row[0], row[1], row[2], row[3], row[4], family_name, )
+    )
 
-    imr_rows = cxn.execute("""
+def find_orphan_module_records(cxn):
+    return cxn.execute("""
         SELECT * FROM app_modules am
         WHERE app_module_id NOT IN ( 
             SELECT app_module_id 
@@ -106,7 +119,20 @@ def list_isolated_module_records(cxn, family_names):
         )
         ORDER BY module_type_id, app_module_id
     """)
-    for row in imr_rows:
+
+
+def add_fuse_modules_to_families(cxn, family_names):
+    # Fender Tone LT Desktop and Fender Tone Mobile use string 
+    # attributes with tag "FenderId" as the primary identifiers 
+    # for modules, and the family names are substrings of these 
+    # (after removal of a range of prefixes and suffixes)
+    # Fender FUSE uses numeric primary identifiers, but 
+    # also has Name and ShortName attributes which might
+    # be similar to the UI display names tagged with 'menuName18Max'
+    # in the ToneLT/ToneMobile JSON
+    orphan_app_modules_0 = find_orphan_module_records(cxn)
+    for row in orphan_app_modules_0:
+        continue
         all_names = f"{row[2]};{row[4]}"
         for name in all_names.split(";"):
             name = re.sub(r"[\ \-']","",name)
@@ -122,25 +148,37 @@ def list_isolated_module_records(cxn, family_names):
                     (row[0], row[1], row[2], row[3], row[4], candidate_families[0], )
                 )
                 break
-    imr_rows = cxn.execute("""
-        SELECT * FROM app_modules am
-        WHERE app_module_id NOT IN ( 
-            SELECT app_module_id 
-            FROM module_families mf
-            WHERE MF.module_type_id = am.module_type_id
-        )
-        ORDER BY module_type_id, app_module_id
-    """)
-    for row in imr_rows:
-        print("X",row,"Y")
+
+    # https://fender-mustang-amps-and-fuse.fandom.com/wiki/Amp_Models
+    # contains a list of the Fender FUSE UI amp module names with 
+    # the make/model number the module is intended to represent
+    # The following family assignments 
+    link_fuse_module_to_family(cxn, family_names, 0,83,"Deluxe65")     # '65 Deluxe
+    link_fuse_module_to_family(cxn, family_names, 0,93,"Rect2")        # American90s;Metal '90s
+    link_fuse_module_to_family(cxn, family_names, 0,94,"Jcm800")       # Brit '80s
+    link_fuse_module_to_family(cxn, family_names, 0,97,"Ac30Tb")       # Brit '60s
+    link_fuse_module_to_family(cxn, family_names, 0,100,"Bassman59")   # '59 Bassman
+    link_fuse_module_to_family(cxn, family_names, 0,103,"Deluxe57")    # '57 Deluxe
+    link_fuse_module_to_family(cxn, family_names, 0,106,"Princeton65") # Princeton
+    link_fuse_module_to_family(cxn, family_names, 0,109,"Evh3")        # Metal 2000
+    link_fuse_module_to_family(cxn, family_names, 0,114,"SuperSonic")  # Super-Sonic    
+    link_fuse_module_to_family(cxn, family_names, 0,117,"Twin65")      # '65 Twin
+    link_fuse_module_to_family(cxn, family_names, 0,121,"Plexi87")     # Brit '70s
+    link_fuse_module_to_family(cxn, family_names, 0,124,"Champ57")     # '57 Champ
+    link_fuse_module_to_family(cxn, family_names, 0,235,"LinearGain")  # CleanChannel
+    link_fuse_module_to_family(cxn, family_names, 0,246,"Twin57")      # '57 Twin
+    link_fuse_module_to_family(cxn, family_names, 0,249,"Silvertone")  # '60s Thrift
+    link_fuse_module_to_family(cxn, family_names, 0,252,"Or120")       # Brit Colour
+    link_fuse_module_to_family(cxn, family_names, 0,255,"DR103")       # Brit Watts
+        
+    orphan_app_modules_1 = find_orphan_module_records(cxn)
+    for row in orphan_app_modules_1:
+        print(f"""    # link_fuse_module_to_family(cxn, family_names, {row[0]},{row[1]},"{row[4]}") # {row[4]}""")
 
 
 if __name__ == "__main__":
     fid_families = extract_families()
     print("\n".join(sorted(fid_families.keys())))
     print(len(fid_families.keys()))
-    for family_name in fid_families.keys():
+    for family_name in fid_families.keys(): 
         insert_family_records(family_name)
-    
-
-
