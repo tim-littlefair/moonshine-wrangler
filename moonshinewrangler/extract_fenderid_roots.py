@@ -129,30 +129,15 @@ def add_fuse_modules_to_families(cxn, family_names):
     # Fender FUSE uses numeric primary identifiers, but 
     # also has Name and ShortName attributes which might
     # be similar to the UI display names tagged with 'menuName18Max'
-    # in the ToneLT/ToneMobile JSON
-    orphan_app_modules_0 = find_orphan_module_records(cxn)
-    for row in orphan_app_modules_0:
-        continue
-        all_names = f"{row[2]};{row[4]}"
-        for name in all_names.split(";"):
-            name = re.sub(r"[\ \-']","",name)
-            name = re.sub("Fender","",name)
-            #print("trying", name)
-            candidate_families = [
-                fn for fn in family_names
-                if name in fn
-            ]
-            if len(candidate_families) == 1:
-                cxn.execute(
-                    "INSERT INTO module_families VALUES (?, ?, ?, ?, ?, ?)",
-                    (row[0], row[1], row[2], row[3], row[4], candidate_families[0], )
-                )
-                break
+    # in the ToneLT/ToneMobile JSON.
 
     # https://fender-mustang-amps-and-fuse.fandom.com/wiki/Amp_Models
     # contains a list of the Fender FUSE UI amp module names with 
     # the make/model number the module is intended to represent
-    # The following family assignments 
+    # The following family assignments.
+    # This information is used in conjuction with the FenderId 
+    # and menuName18Max tagged values in in the ToneLT and ToneMobile
+    # JSON to group FUSE amps into families.
     link_fuse_module_to_family(cxn, family_names, 0,83,"Deluxe65")     # '65 Deluxe
     link_fuse_module_to_family(cxn, family_names, 0,93,"Rect2")        # American90s;Metal '90s
     link_fuse_module_to_family(cxn, family_names, 0,94,"Jcm800")       # Brit '80s
@@ -165,15 +150,39 @@ def add_fuse_modules_to_families(cxn, family_names):
     link_fuse_module_to_family(cxn, family_names, 0,117,"Twin65")      # '65 Twin
     link_fuse_module_to_family(cxn, family_names, 0,121,"Plexi87")     # Brit '70s
     link_fuse_module_to_family(cxn, family_names, 0,124,"Champ57")     # '57 Champ
-    link_fuse_module_to_family(cxn, family_names, 0,235,"LinearGain")  # CleanChannel
+    link_fuse_module_to_family(cxn, family_names, 0,241,"LinearGain")  # Studio Pre
     link_fuse_module_to_family(cxn, family_names, 0,246,"Twin57")      # '57 Twin
     link_fuse_module_to_family(cxn, family_names, 0,249,"Silvertone")  # '60s Thrift
     link_fuse_module_to_family(cxn, family_names, 0,252,"Or120")       # Brit Colour
     link_fuse_module_to_family(cxn, family_names, 0,255,"DR103")       # Brit Watts
-        
+
     orphan_app_modules_1 = find_orphan_module_records(cxn)
-    for row in orphan_app_modules_1:
-        print(f"""    # link_fuse_module_to_family(cxn, family_names, {row[0]},{row[1]},"{row[4]}") # {row[4]}""")
+    if orphan_app_modules_1.rowcount>0:
+        # List orphan fuse modules
+        print("Orphan modules exist - copy and amend the following lines to fix:")
+        for row in orphan_app_modules_1:
+            print(f"""    # link_fuse_module_to_family(cxn, family_names, {row[0]},{row[1]},"{row[4]}") # {row[4]}""")
+    else:
+        #print("There are no orphan modules")
+        pass
+
+def report_on_families(cxn):
+    _MODULE_TYPES = [ "Amplifiers", "Stomp", "Mod", "Delay", "Reverb" ]
+    for modtype_id in range(0,5):
+        print(_MODULE_TYPES[modtype_id])
+        print("-"*20)
+        current_family = None
+        family_record_rows = cxn.execute("""
+            SELECT * FROM module_families 
+            WHERE module_type_id = ?
+            ORDER BY 6, 1, 2
+        """, (modtype_id,))
+        for fr in family_record_rows:
+            if fr[5]!=current_family:
+                current_family=fr[5]
+                print(f"\n  {current_family}")
+            print(f"""    {fr[1]} {fr[2]} {fr[3]} "{fr[4]}" """)
+        print("="*20)
 
 
 if __name__ == "__main__":
@@ -181,4 +190,5 @@ if __name__ == "__main__":
     print("\n".join(sorted(fid_families.keys())))
     print(len(fid_families.keys()))
     for family_name in fid_families.keys(): 
-        insert_family_records(family_name)
+        insert_family_records(cxn, family_name)
+    add_fuse_modules_to_families()

@@ -20,7 +20,7 @@ def populate_fuse_product_metadata(cxn, xml_filename):
     # but only worrying about Mustang I/II/III/IV/V at the moment
     # TODO: Remove filter when one-to-many arity between app_modules 
     #       and app_product_modules is fixed
-    _PRODUCT_NAME_FILTER = None # "Mustang I/II"
+    _PRODUCT_NAME_FILTER = "Mustang V2 I/II"
     
     _get_root_node = lambda xml_filename: minidom.parse(xml_filename)
     _get_product_nodes = lambda root_node: root_node.getElementsByTagName("Product")
