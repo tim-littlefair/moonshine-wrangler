@@ -43,15 +43,15 @@ def __get_module_nodes(product_node, module_type_name):
     product_name = product_node[1]
     product_modules = None
     if product_name == "mustang-gtx":
-        ( product_modules, ) = _mobile_json_objects(f"productFamily-gtx")
+        ( product_modules, ) = _mobile_json_objects(f"config/productFamily-gtx")
     elif product_name == "rumble":
-        ( product_modules, ) = _mobile_json_objects(f"productFamily-rumble")
+        ( product_modules, ) = _mobile_json_objects(f"config/productFamily-rumble")
     elif product_name == "mmp":
-        ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang-micro-plus")
+        ( product_modules, ) = _mobile_json_objects(f"config/productFamily-mustang-micro-plus")
     elif product_name == "mustang-ltx":
-        ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang-ltx")
+        ( product_modules, ) = _mobile_json_objects(f"config/productFamily-mustang-ltx")
     else:
-        ( product_modules, ) = _mobile_json_objects(f"productFamily-mustang")
+        ( product_modules, ) = _mobile_json_objects(f"config/productFamily-mustang")
     dspunits_for_type = None
     if( 
         (product_name == "mustang" and module_type_name == "eq") or

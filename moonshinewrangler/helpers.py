@@ -76,11 +76,12 @@ def find_strings(stream_from_apk, apk_path, tone_mobile_dir):
         capture_output=True, text=False, shell=True,
         input=stream_from_apk.read(),
     )
-    # Examining the 'strings' output has shown that thhere are two types 
-    # of interesting strings which we might find.
-    # One type consists of exactly one JSON object, starting and ending
-    # with lines containing the single characters '{' and '}'.
-    # The other type consists of a JSON object as described above
+    # Examining the 'strings' output from various files in the Tone LT and Tone 
+    # Mobile installers has shown that thhere are two types interesting strings 
+    # which we might find.  One type consists of exactly one JSON object, starting and 
+    # ending with lines containing the single characters '{' and '}'.
+    # The other type (only found for one string extracted from Tone Mobile files)
+    # consists of a JSON object as described above
     # followed immediately by a JSON array starting and ending with lines
     # containing the single characters '[' and ']'
     _JSON_OBJECT_PREFIX = re.compile(re.compile(r'^\{\n\s+"([^"]+)":\s*"([^"]+)"'))

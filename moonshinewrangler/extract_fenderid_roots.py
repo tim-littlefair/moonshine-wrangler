@@ -10,7 +10,7 @@ import sqlite3
 import sys
 
 _TONE_LT_FILES = "./_work/tone_lt_data/module-list-*.json"
-_TONE_MOBILE_FILES="./_work/tone_mobile_data/productFamily-*.json"
+_TONE_MOBILE_FILES="./_work/tone_mobile_data/config/productFamily-*.json"
 
 _FID_PREFIX_AND_SUFFIX_PATTERNS = [
     re.compile("^DUBS_"),
@@ -72,17 +72,11 @@ def group_fids_into_families(all_fid_roots):
                 if next_fid_root in variant_candidate:
                     variants += [ variant_candidate ]
                     fid_roots_to_process.remove(variant_candidate)
-                    # print(f"{variant_candidate} -> {next_fid_root}")
+                    print(f"{variant_candidate} -> {next_fid_root}")
                 else:
                     pass
         fid_families[next_fid_root] = variants
     return fid_families
-
-def extract_families():
-    all_fid_roots = extract_fenderid_roots()
-    fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
-    return group_fids_into_families(fid_roots_sorted_by_length)
-
 
 def insert_family_records(cxn, family_name):
     am_rows = cxn.execute(
@@ -184,9 +178,15 @@ def report_on_families(cxn):
             print(f"""    {fr[1]} {fr[2]} {fr[3]} "{fr[4]}" """)
         print("="*20)
 
+def extract_families():
+    all_fid_roots = extract_fenderid_roots()
+    fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
+    return group_fids_into_families(fid_roots_sorted_by_length)
 
 if __name__ == "__main__":
-    fid_families = extract_families()
+    all_fid_roots = extract_fenderid_roots()
+    fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
+    fid_families= group_fids_into_families(fid_roots_sorted_by_length)
     print("\n".join(sorted(fid_families.keys())))
     print(len(fid_families.keys()))
     for family_name in fid_families.keys(): 

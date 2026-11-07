@@ -1,18 +1,24 @@
 #! /bin/sh
 
-# Check that the correct Python virtual environment has been activated
-if [ "$(which python)" != "$(pwd)/_work/.pyvenv/bin/python" ]
+# Check that one of the correct Python virtual environments has been activated
+which_python=$(which python)
+if [ "$which_python" = "$(pwd)/_work/.pyvenv/bin/python" ]
 then
-    echo Python virtual environment for sandbox not found.
+    echo Python running from $(pwd)/_work: $which_python
+eif [ echo "$which_python" | grep -q "ml-sdk" ]
+    echo Python running from maneline SDK: $which_python
+else
+    echo Unexpected Python: $which_python
+    echo Python virtual environment for sandbox not found in an expected position
     echo This script must be run from the root directory of the sandbox and
     echo must be running after activating a Python venv at ./_work/.pyvenv.
-    exit 91
+    # exit 91
 fi
 
 if [ "$1" = "--clean" ]
 then
     cd _work
-    rm -rf reference_files  fuse_data tone_lt_data tone_mobile_data
+    rm -rf reference_files fuse_data tone_lt_data tone_mobile_data
     cd ..
 fi
 
