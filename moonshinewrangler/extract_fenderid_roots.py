@@ -9,8 +9,20 @@ import subprocess
 import sqlite3
 import sys
 
-_TONE_LT_FILES = "./_work/tone_lt_data/module-list-*.json"
-_TONE_MOBILE_FILES="./_work/tone_mobile_data/config/productFamily-*.json"
+# For the moment, we are only interested in modules mentioned
+# in the JSON metadata for the Mustang LT and Mustang Micro Plus 
+# devices because these are the devices available to the developer to 
+# test.
+# The developer will be happy to welcome PRs to (preferably optionally)
+# extend the script to cover metadata related to Rumble LT, Studio and Stage,
+# Mustang GT/GTX models, if and when the authors of the PRs have the 
+# relevant hardware and are prepared to do testing of the maneline software
+# (or anything else which integrates data generated under this project).
+# NB At the present time the modules mentioned in the metadata for the 
+# LTX model are a subset of the modules supported on the MMP's metadata
+# so for now there is no reason to do a PR to include these.
+_TONE_LT_FILES = "./_work/tone_lt_data/module-list-mustang.json"
+_TONE_MOBILE_FILES="./_work/tone_mobile_data/config/productFamily-mustang-micro-plus.json"
 
 _FID_PREFIX_AND_SUFFIX_PATTERNS = [
     re.compile("^DUBS_"),
@@ -19,6 +31,11 @@ _FID_PREFIX_AND_SUFFIX_PATTERNS = [
     re.compile("^Mustang"),
     re.compile("ACD$"),
     re.compile("GT$"),
+    re.compile("GTVintage$"),
+    re.compile("Lite$"),
+    re.compile("Bass$"),
+    re.compile("Simple$"),
+    re.compile("High$"),
     # The suffix Reverb is handled explicitly below because we want
     # to strip it from effects of type reverb, but not from the 
     # amp name SonicReverb
@@ -57,25 +74,28 @@ def extract_fenderid_roots():
 def group_fids_into_families(all_fid_roots):
     fid_roots_to_process = list(reversed(all_fid_roots))
     fid_families = {}
-    while len(fid_roots_to_process)>0:
-        next_fid_root = fid_roots_to_process.pop()
-        variants = []
-        if next_fid_root in ("Fuzz","Wah", "Phaser","Whammy"):
-            # There are multiple effects containing the 
-            # substrings Fuzz, Wah etc which we do not wish to 
-            # treat as variants of a common family
-            # TBD: Are there any other substrings
-            # we need to handle here
-            pass
-        else:
-            for variant_candidate in fid_roots_to_process:
-                if next_fid_root in variant_candidate:
-                    variants += [ variant_candidate ]
-                    fid_roots_to_process.remove(variant_candidate)
-                    print(f"{variant_candidate} -> {next_fid_root}")
-                else:
-                    pass
-        fid_families[next_fid_root] = variants
+    if False:
+        pass
+    else:
+        while len(fid_roots_to_process)>0:
+            next_fid_root = fid_roots_to_process.pop()
+            variants = []
+            if next_fid_root in ("Fuzz","Wah", "Phaser","Whammy"):
+                # There are multiple effects containing the 
+                # substrings Fuzz, Wah etc which we do not wish to 
+                # treat as variants of a common family
+                # TBD: Are there any other substrings
+                # we need to handle here
+                pass
+            else:
+                for variant_candidate in fid_roots_to_process:
+                    if next_fid_root in variant_candidate:
+                        variants += [ variant_candidate ]
+                        fid_roots_to_process.remove(variant_candidate)
+                        print(f"{variant_candidate} -> {next_fid_root}")
+                    else:
+                        pass
+            fid_families[next_fid_root] = variants
     return fid_families
 
 def insert_family_records(cxn, family_name):
@@ -160,6 +180,11 @@ def add_fuse_modules_to_families(cxn, family_names):
         #print("There are no orphan modules")
         pass
 
+def extract_families():
+    all_fid_roots = extract_fenderid_roots()
+    sorted_fid_roots = sorted(all_fid_roots)
+    return group_fids_into_families(sorted_fid_roots)
+
 def report_on_families(cxn):
     _MODULE_TYPES = [ "Amplifiers", "Stomp", "Mod", "Delay", "Reverb" ]
     for modtype_id in range(0,5):
@@ -178,10 +203,6 @@ def report_on_families(cxn):
             print(f"""    {fr[1]} {fr[2]} {fr[3]} "{fr[4]}" """)
         print("="*20)
 
-def extract_families():
-    all_fid_roots = extract_fenderid_roots()
-    fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
-    return group_fids_into_families(fid_roots_sorted_by_length)
 
 if __name__ == "__main__":
     all_fid_roots = extract_fenderid_roots()

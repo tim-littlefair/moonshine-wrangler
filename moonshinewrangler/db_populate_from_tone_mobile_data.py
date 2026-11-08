@@ -9,18 +9,23 @@ from db_populate_for_app import populate_product_metadata_for_app
 
 
 def populate_tone_mobile_product_metadata(cxn, extracted_json_dir):
-    _TONE_MOBILE_MODULE_TYPES = ( "amp", "stomp", "mod", "delay", "reverb", "eq", )
+    # Rumble LT, Studio, Stage support "eq" modules instead of "reverb"
+    # For the moment we are ignoring these
+    _TONE_MOBILE_MODULE_TYPES = ( "amp", "stomp", "mod", "delay", "reverb", ) 
     ( _TONE_MOBILE_APP_ID, ) = [ k for k in APPS.keys() if APPS[k][0] == 'fender-tone-mobile' ]
     _PRODUCT_NAME_FILTER = None
     _get_root_node = lambda json_filename: None
     _get_product_nodes = lambda root_node: ( 
         # The Fender Tone LT Mobile app supports Mustang GT, GTX, LTX and 
         # Mustang Micro Plus models and also two non-LT Rumble models
-        (6201, "mustang-gt"),  # Mustang GT40, GT100, GT200; released around 2016
-        (6202, "rumble"),      # Rumble Studio 40, Stage 800; released around 2016
-        (6203, "mustang-gtx"), # Mustang GTX50, GTX100; released around 2020
-        (6204, "mmp"),         # Mustang Micro Plus; released 2024
+        # (6204, "mmp"),         # Mustang Micro Plus; released 2024
         (6205, "mustang-ltx"), # Mustang LTX50, LTX100; released 2025
+
+        # For the moment we are mainly interested in the MMP 
+        #(6201, "mustang-gt"),  # Mustang GT40, GT100, GT200; released around 2016
+        #(6202, "rumble"),      # Rumble Studio 40, Stage 800; released around 2016
+        #(6203, "mustang-gtx"), # Mustang GTX50, GTX100; released around 2020
+        #(6205, "mustang-ltx"), # Mustang LTX50, LTX100; released 2025
     )
     _get_product_name_and_id = lambda product_node: product_node
     _get_module_nodes = lambda product_node, module_type_name: __get_module_nodes(product_node, module_type_name)
