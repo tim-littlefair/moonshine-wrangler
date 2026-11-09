@@ -132,8 +132,11 @@ def _make_preset_canonical(candidate_dict):
 
 def _get_node_type_and_name(candidate_dict):
     try:
-        node_type = candidate_dict.get("nodeType", "module_list")
-        if node_type == "dspUnit":
+        node_type = candidate_dict.get("nodeType", None)
+        if node_type is None:
+            print(candidate_dict)
+            return None
+        elif node_type == "dspUnit":
             # we expect an amp, effect or a utility
             # any of these will have an "info" subobject with keys
             # subcategory and displayName
@@ -183,19 +186,18 @@ def _get_node_type_and_name(candidate_dict):
     return node_type, node_name
 
 
-def find_fender_lt_json_snippets(tone_lt_dir):
-    fender_mmp_firmware_updater_executable_bytes = _GWR.extract_file_bytes_from_dmg(
+def find_fender_device_manager_json_snippets(fender_device_manager_dir):
+    fenderusdbdevice_dylib_bytes = _GWR.extract_file_bytes_from_dmg(
         "_work/reference_files/Fender-Device-Manager_v1_1.dmg",
-        "Device Manager/Device Manager.app/Contents/Frameworks/ccltext.framework/Versions/A/ccltext"
+        "Device Manager/Device Manager.app/Contents/hwaccess/fenderusbdevice.dylib"
     )
     fender_tone_macos_executable_strings = _GWR.extract_strings_from_file_bytes(
-        fender_mmp_firmware_updater_executable_bytes
+        fenderusdbdevice_dylib_bytes
     )
 
     json_dict_objects = {}
     candidate_lineno = 0
     while candidate_lineno < len(fender_tone_macos_executable_strings):
-        product_module_json_text = None
         try:
             # Note that we choose for candidate_lineno to match the 1-based index
             # of the line in the output if we ran /usr/bin/strings by hand,
@@ -218,59 +220,24 @@ def find_fender_lt_json_snippets(tone_lt_dir):
             if node_type_and_name is None:
                 continue
             node_type, node_name = node_type_and_name
-            # print(f"{node_type}:{node_name}@{candidate_lineno}")
-
-            """
-            if node_type == "module_list":
-                if product_module_json_text is None:
-                    # This line contains a lists of the amp and effect modules
-                    # available on the selected family
-                    product_module_json_text = candidate_text
-                    # Reset the line number to zero to trigger
-                    # reprocessing of all lines already checked
-                    candidate_lineno = 0
-                    # No further processing on this pass - the line
-                    # will be saved to a file with the right line number
-                    # when it is reached in the next pass
-                    continue
-                else:
-                    pass
-            elif product_module_json_text is None:
-                # We haven't seen the module_list node yet so
-                # we don't know which effects to preserve and
-                # which to ignore.
-                # Ignore for now, this line will be processed again after
-                # the module list is seen and the line number is reset.
-                continue
-            # """
-
+            print(f"{node_type}:{node_name}@{candidate_lineno}")
             if node_type == "preset":
                 candidate_dict = _make_preset_canonical(candidate_dict)
+            elif node_type == "dspUnit":
+                pass
+            else:
+                pass
             candidate_pretty_json = json.dumps(candidate_dict, indent=4, sort_keys=True)
             candidate_pretty_hash = hashlib.sha256(candidate_pretty_json.encode("utf-8")).hexdigest()[0:7]
             if candidate_pretty_hash not in json_dict_objects.keys():
-
                 # First occurrence of a particular canonical JSON text has been seen
-
-                # The LT data captured includes metadata associated with the
-                # Fender Rumble LT25 as well as the Mustang LT25/LT40S/LT50
-                # amps.
-                # We use the product_family_name parameter to restrict the data
-                # captured to one family or the other so that we have
-                # less data to plough through.
                 candidate_fname = None
                 if node_type == "preset":
                     product_name = candidate_dict["info"]["product_id"]
                     candidate_fname = f"{node_type}-{node_name}-{product_name}-{candidate_pretty_hash}.json"
+                elif node_type == "dspUnit":
+                    candidate_fname = f"{node_type}-{node_name}-{candidate_pretty_hash}.json"
                 else:
-                    candidate_fenderid = candidate_dict.get("FenderId", "")
-                    """
-                    if candidate_fenderid not in product_module_json_text:
-                        # print(f"Filtering candidate of type {node_type} with FenderId {candidate_fenderid}")
-                        continue
-                    else:
-                        pass
-                    """
                     candidate_fname = f"{node_type}-{node_name}-{candidate_pretty_hash}.json"
                 json_dict_objects[candidate_pretty_hash] = [
                     candidate_fname, candidate_pretty_json, [str(candidate_lineno),]
@@ -281,18 +248,18 @@ def find_fender_lt_json_snippets(tone_lt_dir):
         except json.decoder.JSONDecodeError:
             continue
     # All snippets have been processed - dump the valid ones
-    os.makedirs(tone_lt_dir, exist_ok=True)
+    os.makedirs(fender_device_manager_dir, exist_ok=True)
     lines_to_fnames = {}
-    fnames_to_lines_csv = open(os.path.join(tone_lt_dir, "_fnames_to_lines.csv"), "wt")
+    fnames_to_lines_csv = open(os.path.join(fender_device_manager_dir, "_fnames_to_lines.csv"), "wt")
     for fname, text, lines in sorted(json_dict_objects.values()):
         line_list = ", ".join(sorted(lines))
-        open(os.path.join(tone_lt_dir, fname), "wt").write(text)
+        open(os.path.join(fender_device_manager_dir, fname), "wt").write(text)
         print(f"{fname} found at line(s): {line_list}")
         for lineno in lines:
             lines_to_fnames[int(lineno)]=fname
         print(f'{fname},"{line_list}"',file=fnames_to_lines_csv)
     fnames_to_lines_csv.close()
-    lines_to_fnames_csv = open(os.path.join(tone_lt_dir, "_lines_to_fnames.csv"), "wt")
+    lines_to_fnames_csv = open(os.path.join(fender_device_manager_dir, "_lines_to_fnames.csv"), "wt")
     for lineno in sorted(lines_to_fnames.keys()):
         print(f'{lineno},{lines_to_fnames[lineno]}',file=lines_to_fnames_csv)
     lines_to_fnames_csv.close()
@@ -328,7 +295,7 @@ def find_fender_lt_json_snippets(tone_lt_dir):
                 for group_lineno in range(group_start_lineno, lineno):
                     if group_lineno in lines_to_fnames.keys():
                         group_fnames += [ lines_to_fnames[group_lineno] ]
-                group_csv = open(os.path.join(tone_lt_dir,group_csv_basename),"wt")
+                group_csv = open(os.path.join(fender_device_manager_dir,group_csv_basename),"wt")
                 if fname_at_line.startswith("module_list"):
                     print(fname_at_line,file=group_csv)
                 else:
@@ -348,4 +315,4 @@ def find_fender_lt_json_snippets(tone_lt_dir):
             last_line_processed = lineno
 
 if __name__ == "__main__":
-    find_fender_lt_json_snippets("_work/mmp_fw_updater_data")
+    find_fender_device_manager_json_snippets("_work/fender_device_manager_data")

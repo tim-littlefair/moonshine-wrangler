@@ -5,7 +5,8 @@ which_python=$(which python)
 if [ "$which_python" = "$(pwd)/_work/.pyvenv/bin/python" ]
 then
     echo Python running from $(pwd)/_work: $which_python
-eif [ echo "$which_python" | grep -q "ml-sdk" ]
+elif [ echo "$which_python" | grep -q "ml-sdk" ]
+then
     echo Python running from maneline SDK: $which_python
 else
     echo Unexpected Python: $which_python
@@ -43,6 +44,13 @@ then
     echo Using previously populated tone_mobile_data
 else
     time python moonshinewrangler/process_tone_mobile_xapk.py
+fi
+
+if [ "X" = "Y" ] && [ -d ./_work/fender_device_manager_data ]
+then
+    echo Using previously populated fender_device_manager_data
+else
+    time python moonshinewrangler/process_fender_device_manager_app.py
 fi
 
 
