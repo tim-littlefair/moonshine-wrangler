@@ -32,24 +32,25 @@ _REFERENCE_FILE_DIRECT_URLS = (
 
     # + Fender Tone LT Desktop (interoperating with Mustang LT25, LT50, LT40S and Rumble LT25)
     ('https://download.fender.com/tone/windows/Fender Tone.msi',),
-    ('https://download.fender.com/tone/windows/Fender Tone.dmg',),
+    ('https://download.fender.com/tone/macos/Fender Tone.dmg',),
 
 
     # + Fender Tone Mobile (interoperating with GT-, GTX-, LTX- series and Mustang Micro Plus)
     # See manual download items dictionary
 
-    # The following file is the macOS version of a firmware updater for the Mustang Micro Plus
-    ('https://web.archive.org/web/20260131065631/https://www.fmicassets.com/Damroot/Original/10132/Fender-Device-Manager_v1_1.dmg',),
+    # The following files are the Windows and macOS versions of a firmware updater for the Mustang Micro Plus
+    ('https://www.fmicassets.com/Damroot/Original/10132/Fender-Device-Manager-Installer_v1_1.exe',),
+    ('https://www.fmicassets.com/Damroot/Original/10132/Fender-Device-Manager_v1_1.dmg',),
 
     # Manuals for classic, LT40S, GTX- and MMP devices
-    ('https://web.archive.org/web/20240216132325/https://www.fmicassets.com/Damroot/Original/10001/OM_leg_gtramp_Mustang_12_Advanced_Manual_English.pdf',),
-    ('https://web.archive.org/web/20220720162720/https://www.fmicassets.com/Damroot/Original/10001/OM_23114XX000_Mustang_LT40S_US.pdf',),
-    ('https://web.archive.org/web/20250707033825/https://www.fmicassets.com/Damroot/Original/10062/OM_2311600000_Mustang-Micro-Plus_EN.pdf',),
-    ('https://web.archive.org/web/20250324223913/https://www.fmicassets.com/Damroot/Original/10001/OM_2310700000_Mustang_GTX_expanded_manual_ENGLISH.pdf',),
-    ('https://web.archive.org/web/20260201080707/https://www.fmicassets.com/Damroot/Original/10116/OM_2311700000_Mustang-LTX50_EN.pdf',),
-    ('https://web.archive.org/web/20230519183947/https://www.fmicassets.com/Damroot/Original/10001/OM_leg_gtramp_FUSE_MANUAL.pdf',),
-    ('https://web.archive.org/web/20250604021422/https://guitarpedaldemos.com/wp-content/uploads/2020/04/MustangI-V_v.2_advanced_manual_revA_English.pdf',),
-    ('https://web.archive.org/web/20260201052704/https://guitarpedaldemos.com/wp-content/uploads/2025/06/Fender_FUSE_2.0_manual_for__Mustang_1-2_Rev-G_English.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10001/OM_leg_gtramp_Mustang_12_Advanced_Manual_English.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10001/OM_23114XX000_Mustang_LT40S_US.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10062/OM_2311600000_Mustang-Micro-Plus_EN.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10001/OM_2310700000_Mustang_GTX_expanded_manual_ENGLISH.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10116/OM_2311700000_Mustang-LTX50_EN.pdf',),
+    ('https://www.fmicassets.com/Damroot/Original/10001/OM_leg_gtramp_FUSE_MANUAL.pdf',),
+    ('https://guitarpedaldemos.com/wp-content/uploads/2020/04/MustangI-V_v.2_advanced_manual_revA_English.pdf',),
+    ('https://guitarpedaldemos.com/wp-content/uploads/2025/06/Fender_FUSE_2.0_manual_for__Mustang_1-2_Rev-G_English.pdf',),
 
     # Archives of .fuse files collected and preserved by the user community 
     # directly after Fender took down the web fuse.fender.com infrastructure
@@ -62,8 +63,6 @@ _REFERENCE_FILE_DIRECT_URLS = (
     ('https://guitarpedaldemos.com/wp-content/uploads/2020/04/intheblues.zip',),
     ('https://guitarpedaldemos.com/wp-content/uploads/2020/04/factory-presets.zip',),
 
-    # Firmware updater for the MMP
-    ('https://www.fmicassets.com/Damroot/Original/10132/Fender-Device-Manager_v1_1.dmg',),
 
 )
 
@@ -76,14 +75,18 @@ _REFERENCE_FILE_MANUAL_URLS = {
     # As at 3/1/2023, page accessible via the following URL 
     # provides click through download links for the following Mustang firmware files:
     "https://drivers.softpedia.com/dyn-search.php?search_term=Fender+Mustang" : (
-        # "Mustang1_1.9.upd",      # for both (v1) Mustang I and  II
-        # "Mustang3_1.9.upd",      # for all of (v1) Mustang III, IV and V
-        "MustangI-II_1.10.zip",  # also for both (v1) Mustang I and  II
-        "MustangIII-V_1.10.zip", # also for all of (v1) Mustang III, IV and V
-        "V2_Mustang1_2.2.zip",   # for both of v2 Mustang I amd II
-        "V2_Mustang3_2.2.zip",   # for all of v2 Mustang III, IV and V
-        # "MustangFloor_1.3.upd",  # ) Mustang Floor is a device in pedal-board 
-        # "MustangFloor_1.4.zip",  # ) form factor device introduced in 2012
+        # for both (v1) Mustang I and  II
+        "MustangI-II_1.10.zip",
+        # for all of (v1) Mustang III, IV and V
+        "MustangIII-V_1.10.zip",
+        # for both of v2 Mustang I amd II
+        "V2_Mustang1_2.2.zip",
+        # for all of v2 Mustang III, IV and V
+        "V2_Mustang3_2.2.zip",
+        # Mustang Floor is a device in pedal-board
+        # form factor device introduced in 2012,
+        # probably similar to the v1 Mustangs
+        "MustangFloor_1.4.zip",    
     ),
 
     # As at 29/8/2026, page accessible via the following URL 
@@ -122,10 +125,7 @@ _REFERENCE_FILE_EXPECTED_CHECKSUMS = {
     "OM_2311700000_Mustang-LTX50_EN.pdf": "8ec9f1920e7660e24428ade009d03bbf0266a12ed104fd04bed537ebeeff0b67",
     "OM_leg_gtramp_FUSE_MANUAL.pdf": "2a6da151721bf2dbbd02754f54bd4cca17c40b81f9948b2a43b3bc8f1c84e325",
     "OM_leg_gtramp_Mustang_12_Advanced_Manual_English.pdf": "df241e7f0c2e6809d60f88d3d3400ccfcc554dd6fbefd3a85d0b409b795de1ba",
-    # "Mustang1_1.9.upd": "ba216b118dbee89b7f6949dcd03e699a7042471aaba746c6264e967c0844ac87",
-    # "Mustang3_1.9.upd": "33e52d26dff5ced81a3f3f97edf0d674ebaf9de4d859ed4b4e93702d92d032c4",
-    # "MustangFloor_1.3.upd": "3520955c7c2e18595ac3d132e5e645b3edb84ae47b2ff7f56f6956f8f54290e1",
-    # "MustangFloor_1.4.zip": "d4073df1dfae01d8ac36de5a1590e4d5931f65b2aa73a9163f50c2211022c21f",
+    "MustangFloor_1.4.zip": "d4073df1dfae01d8ac36de5a1590e4d5931f65b2aa73a9163f50c2211022c21f",
     "MustangI-II_1.10.zip": "d338c4de73d3c9ce05ff57cb08a0ec8966b39ce36d350a5a365fa56b70c8b4ec",
     "MustangI-V_v.2_advanced_manual_revA_English.pdf": "211ff31cfaa16be6c6720c5c2844455355d9846835c1b01956f9759d285e740f",
     "MustangIII-V_1.10.zip": "d0b9b865d91f3bfe38744309e894fe3ff5ef1e8d5cd75a09b8afcb2bd1fd741d",
@@ -142,8 +142,15 @@ def checksum(dirname, filename):
         open(os.path.join(dirname,filename),"rb").read()
     ).hexdigest()
 
-def get_reference_files(target_dir):
-    _DOWNLOADS_DIR = os.path.expanduser("~/Downloads")
+def get_reference_files(target_dir, downloads_dir=None):
+    if downloads_dir is None:
+        print("No directory specified for cached manual downloads")
+    elif os.path.exists(downloads_dir) is False:
+        print(f"No directory found at {downloads_dir}")
+        print("Continuing without cache directory for manual downloads")
+        downloads_dir=None
+    else:
+        print(f"Script will check for cached manual downloads in {downloads_dir}")
     os.makedirs(target_dir, exist_ok=True)
     required_files = sorted(_REFERENCE_FILE_EXPECTED_CHECKSUMS.keys())
     files_to_download = []
@@ -153,9 +160,12 @@ def get_reference_files(target_dir):
         expected_checksum = _REFERENCE_FILE_EXPECTED_CHECKSUMS[f]
         if os.path.exists(os.path.join(target_dir, f)):
             pass
-        elif os.path.exists(os.path.join(_DOWNLOADS_DIR, f)):
+        elif (
+            downloads_dir is not None and
+            os.path.exists(os.path.join(downloads_dir, f))
+        ):
             shutil.copyfile(
-                os.path.join(_DOWNLOADS_DIR, f),
+                os.path.join(downloads_dir, f),
                 os.path.join(target_dir, f)
             )
         else:
@@ -275,8 +285,23 @@ if __name__ == "__main__":
     import json
     import sys
 
-    _REFERENCE_FILE_PATH = "_work/reference_files"  
-    get_reference_files(_REFERENCE_FILE_PATH)
+    _REFERENCE_FILE_PATH = "_work/reference_files"
+
+    # scripts/run_all.sh switches --no-dldir and --dldir somedir
+    # set the DLDIR environment variable to set a cache directory
+    # where this script can find manually downloaded files
+    _DOWNLOADS_DIR_PATH = os.environ.get("DLDIR", None)
+    if _DOWNLOADS_DIR_PATH is None:
+        # Default behaviour if nothing in environment
+        _DOWNLOADS_DIR_PATH = os.path.expanduser("~/Downloads")
+    elif _DOWNLOADS_DIR_PATH == "":
+        # Explicit empty string in environment is an indicator that we don't 
+        # wish to check a downloads directory
+       _DOWNLOADS_DIR_PATH = None
+    else:
+        # Explicit cache directory for manual downloads
+        _DOWNLOADS_DIR_PATH = os.path.expanduser(_DOWNLOADS_DIR_PATH)
+    get_reference_files(_REFERENCE_FILE_PATH, _DOWNLOADS_DIR_PATH)
     expected_checksums = { }
     actual_checksums = { }
     if False: # enable temporarily when adding new files

@@ -2,26 +2,52 @@
 
 # Check that one of the correct Python virtual environments has been activated
 which_python=$(which python)
-if [ "$which_python" = "$(pwd)/_work/.pyvenv/bin/python" ]
+preferred_python=$(pwd)/_work/.pyvenv/bin/python
+if [ ! -d "$(dirname $preferred_python)" ]
 then
-    echo Python running from $(pwd)/_work: $which_python
-elif [ echo "$which_python" | grep -q "ml-sdk" ]
+    echo This script requires a dedicated Python virtual environment
+    echo with the Python executable at $preferred_python.
+    echo Run the following commands to create and activate the 
+    echo virtual environment:
+    echo "   
+    sh scripts/build_pyvenv.sh
+    source _work/.pyvenv/bin/activate
+"
+    echo Then re-run this script
+    exit 91
+elif [ ! "$which_python" = "$preferred_python" ]
 then
-    echo Python running from maneline SDK: $which_python
+    echo The Python virtual environment required by this script
+    echo has been created but not activated.
+    echo Run the following command to activate the virtual environment:
+    echo "
+    source _work/.pyvenv/bin/activate
+"
+    exit 92
 else
-    echo Unexpected Python: $which_python
-    echo Python virtual environment for sandbox not found in an expected position
-    echo This script must be run from the root directory of the sandbox and
-    echo must be running after activating a Python venv at ./_work/.pyvenv.
-    # exit 91
+    echo Running using Python virtual environment for interpreter
+    echo $preferred_python
 fi
 
-if [ "$1" = "--clean" ]
-then
-    cd _work
-    rm -rf reference_files fuse_data tone_lt_data tone_mobile_data
-    cd ..
-fi
+while [ ! -z "$1" ]
+do
+    if [ "$1" = "--clean" ]
+    then
+        cd _work
+        rm -rf reference_files fuse_data tone_lt_data tone_mobile_data
+        cd ..
+        shift
+    elif [ "$1" = "--no-dldir" ]
+    then
+        export DLDIR=
+        shift
+    elif [ "$1" = "--dldir" ]
+    then
+        export DLDIR=$2
+        shift
+        shift
+    fi
+done
 
 time python moonshinewrangler/_get_working_resources.py
 
@@ -46,7 +72,7 @@ else
     time python moonshinewrangler/process_tone_mobile_xapk.py
 fi
 
-if [ "X" = "Y" ] && [ -d ./_work/fender_device_manager_data ]
+if [ -d ./_work/fender_device_manager_data ]
 then
     echo Using previously populated fender_device_manager_data
 else
