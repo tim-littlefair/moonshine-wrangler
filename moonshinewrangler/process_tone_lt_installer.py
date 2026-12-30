@@ -314,15 +314,16 @@ def find_fender_lt_json_snippets(tone_lt_dir):
     for fname, text, lines in sorted(json_dict_objects.values()):
         line_list = ", ".join(sorted(lines))
         open(os.path.join(tone_lt_dir, fname), "wt").write(text)
-        print(f"{fname} found at line(s): {line_list}")
+        #print(f"{fname} found at line(s): {line_list}")
         for lineno in lines:
             lines_to_fnames[int(lineno)]=fname
         print(f'{fname},"{line_list}"',file=fnames_to_lines_csv)
     fnames_to_lines_csv.close()
     lines_to_fnames_csv = open(os.path.join(tone_lt_dir, "_lines_to_fnames.csv"), "wt")
-    for lineno in sorted(lines_to_fnames.keys()):
-        print(f'{lineno},{lines_to_fnames[lineno]}',file=lines_to_fnames_csv)
+    #for lineno in sorted(lines_to_fnames.keys()):
+    #    print(f'{lineno},{lines_to_fnames[lineno]}',file=lines_to_fnames_csv)
     lines_to_fnames_csv.close()
+    print(f"CSV line-to-file mappings created in {tone_lt_dir}")
 
     # For most or all of the DSP module definitions there are multiple JSON files
     # I am presuming that this reflects (hopefully small) differences in the definitions

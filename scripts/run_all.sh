@@ -31,10 +31,16 @@ fi
 
 while [ ! -z "$1" ]
 do
-    if [ "$1" = "--clean" ]
+    if [ "$1" = "--clean-generated" ]
     then
         cd _work
-        rm -rf reference_files fuse_data tone_lt_data tone_mobile_data
+        rm -rf fuse_data tone_lt_data tone_mobile_data fender-device-manager-data
+        cd ..
+        shift
+    elif [ "$1" = "--clean-all" ]
+    then
+        cd _work
+        rm -rf reference_files fuse_data tone_lt_data tone_mobile_data fender-device-manager-data
         cd ..
         shift
     elif [ "$1" = "--no-dldir" ]

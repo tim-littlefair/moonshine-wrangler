@@ -5,7 +5,10 @@ import zipfile
 
 
 _log_level_prefix = ""
-_LOG_PER_LEVEL_INDENT = "    "
+
+def set_indent_level(level):
+    global _log_level_prefix
+    _log_level_prefix=_LOG_PER_LEVEL_INDENT*level
 
 # extract_streams_and_paths accepts a parameter which can be a simple string
 # for archives directly in the filesystem, or tuple of order 3 for 
@@ -38,7 +41,8 @@ def _nesting_archives(archive_path):
 
 
 def extract_streams_and_paths(archive_path, extension_list = [ ".xapk", ".apk", ".zip"]):
-    global _log_level_prefix
+    global _log_level, _log_level_prefix
+
     print(f"{_log_level_prefix}Processing streams extracted from {_fn(archive_path)}")
     archive_zf = None
     if isinstance(archive_path,str):
@@ -51,11 +55,8 @@ def extract_streams_and_paths(archive_path, extension_list = [ ".xapk", ".apk", 
         for ext in extension_list:
             if zi.filename.endswith(ext):
                 #print(zi.filename+ " is an archive with extension " + ext)
-                old_log_level_prefix = _log_level_prefix
-                _log_level_prefix += _LOG_PER_LEVEL_INDENT
                 next_level_archive_path = (zi.filename, archive_zf.open(zi.filename), None)
                 retval += extract_streams_and_paths(next_level_archive_path,extension_list)
-                _log_level_prefix = old_log_level_prefix
                 continue
         # If none of the archive extensions matched, process as a simple stream
         #print(zi.filename+ " is not an archive")
@@ -63,13 +64,21 @@ def extract_streams_and_paths(archive_path, extension_list = [ ".xapk", ".apk", 
         retval += [ (stream, zi.filename, None), ]
     return retval
 
+def save_file(stream_from_apk, apk_path, tone_mobile_dir):
+    global _log_level, _log_level_prefix
+    os.makedirs(tone_mobile_dir, exist_ok=True)
+    _, extension = os.path.splitext(apk_path)
+    if extension in ( ".xml", ".package", ".plugin",".dex"):
+        basename = os.path.basename(apk_path)
+        save_path = os.path.join(tone_mobile_dir,basename)
+        while os.path.exists(save_path):
+            save_path += "-"
+        print(f"{_log_level_prefix}Saving file {apk_path} to {save_path}")
+        open(save_path,"wb").write(stream_from_apk.read())
 
 def find_strings(stream_from_apk, apk_path, tone_mobile_dir):
     os.makedirs(tone_mobile_dir, exist_ok=True)
-    global _log_level_prefix
-    print(f"{_log_level_prefix}Processing {apk_path}")
-    old_log_level_prefix = _log_level_prefix
-    _log_level_prefix += _LOG_PER_LEVEL_INDENT
+    #print(f"{_log_level_prefix}Processing {apk_path}")
     string_item_separator="\n!\n"
     strings_result = subprocess.run(
         f'''/bin/sh -c "/usr/bin/strings -n 7 -w -s'{string_item_separator}' " ''',
@@ -99,13 +108,16 @@ def find_strings(stream_from_apk, apk_path, tone_mobile_dir):
             if start_of_array_offset == -1:
                 # The candidate string only contains an object.
                 open(object_fname,"wt").write(candidate_string)
+                print(f"{_log_level_prefix}Saved JSON snippet {object_fname}")
             else:
                 # The candidate string contains an object followed by an array
                 open(object_fname,"wt").write(candidate_string[0:start_of_array_offset+3])
+                print(f"{_log_level_prefix}Saved JSON snippet {object_fname}")
                 # The array contains mappings from FenderId/to the UI presentation 
                 # name for each DSP unit module (grouped by amplifier family)
                 object_fname = f"{tone_mobile_dir}/FenderIdNameMapping.json"
                 open(object_fname,"wt").write(candidate_string[start_of_array_offset+3:])
+                print(f"{_log_level_prefix}Saved JSON snippet {object_fname}")
         elif "\n" not in candidate_string and "[" not in candidate_string:
             continue
         elif other_strings is not None:
@@ -117,6 +129,5 @@ def find_strings(stream_from_apk, apk_path, tone_mobile_dir):
         other_strings_stream = open(other_strings_fname,"wt")
         other_strings_stream.write("\n^^^^^^^^^^^\n".join(other_strings))
         print(f"{_log_level_prefix}Wrote {len(other_strings)} other strings to {other_strings_fname}")
-    _log_level_prefix = old_log_level_prefix
 
 

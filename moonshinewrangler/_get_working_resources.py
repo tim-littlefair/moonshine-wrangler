@@ -121,7 +121,14 @@ _REFERENCE_FILE_EXPECTED_CHECKSUMS = {
     "MustangI-V_v.2_advanced_manual_revA_English.pdf": "211ff31cfaa16be6c6720c5c2844455355d9846835c1b01956f9759d285e740f",
     "OM_2310700000_Mustang_GTX_expanded_manual_ENGLISH.pdf": "1a6c25e8bbd75144e42024d4db62518aefe10e0bd4668d8f566724f521fd2480",
     "OM_23114XX000_Mustang_LT40S_US.pdf": "9a99d378a96bf744cc00fd7f3675a2d305e2077e055bd8e1fd6a66cd81ab56b2",
-    "OM_2311600000_Mustang-Micro-Plus_EN.pdf": "8c24172a4b6e7f8aab88111b031d122f81133f962583e0ea305a03f394c0e2dc",
+    # As of Dec 2026, the checksum of the file served as the owners manual of the MMP has changed
+    # since this script was last worked on earlier in the 2026.
+    # The original checksum is in the commented line below - presumably the older version reflected
+    # the original factory firmware version 1.0.39 shipped on my MMP, and the newer one reflects
+    # current firmware 1.1.11.
+    # I don't have a reference copy of the older file, but I suspect that the differences are minor.
+    # "OM_2311600000_Mustang-Micro-Plus_EN.pdf": "8c24172a4b6e7f8aab88111b031d122f81133f962583e0ea305a03f394c0e2dc",
+    "OM_2311600000_Mustang-Micro-Plus_EN.pdf": "322cda7ee5e443454001154b922ef45aeee75a7d61f7af47496cfb69de70a7c4",
     "OM_2311700000_Mustang-LTX50_EN.pdf": "8ec9f1920e7660e24428ade009d03bbf0266a12ed104fd04bed537ebeeff0b67",
     "OM_leg_gtramp_FUSE_MANUAL.pdf": "2a6da151721bf2dbbd02754f54bd4cca17c40b81f9948b2a43b3bc8f1c84e325",
     "OM_leg_gtramp_Mustang_12_Advanced_Manual_English.pdf": "df241e7f0c2e6809d60f88d3d3400ccfcc554dd6fbefd3a85d0b409b795de1ba",

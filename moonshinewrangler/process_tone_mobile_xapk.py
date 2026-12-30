@@ -8,30 +8,43 @@ import subprocess
 import sys
 
 from helpers import extract_streams_and_paths
-from helpers import find_strings
+from helpers import set_indent_level, find_strings, save_file
 
 _TONE_MOBILE_XAPK_PATH = "./_work/reference_files/Fender+Tone_5.1.3.112680_APKPure.xapk"
 _TONE_MOBILE_DATA = "./_work/tone_mobile_data"
 
-def extract_product_json():
-    if os.path.exists(_TONE_MOBILE_XAPK_PATH) is False:
-        print(f"{_TONE_MOBILE_XAPK_PATH} not found",file=sys.stderr)
-        sys.exit(1)
-
+def extract_metadata():
     shutil.rmtree(_TONE_MOBILE_DATA,ignore_errors=True)
 
     streams_and_paths = extract_streams_and_paths(
         _TONE_MOBILE_XAPK_PATH,
-        extension_list = [ ".xapk", ".apk", ".zip" ]
+        extension_list = [ ".xapk", ".apk", ".zip", ]
     )
-    print("\n".join([str(s_and_p) for s_and_p in streams_and_paths]))
+    #print("\n".join([str(s_and_p) for s_and_p in streams_and_paths]))
     for s,p,_ in streams_and_paths:
-        if p == "config.arm64_v8a.apk":
-            print("config")
+        if (
+            p in ( 'AndroidManifest.xml', 'stamp-cert-sha256', ) or
+            p.startswith("META-INF") or 
+            p.startswith("res") or
+            p.endswith(".png") or
+            "skin" in p or
+            False
+        ):
+            pass  
+        elif p == "config.arm64_v8a.apk":
             find_strings(s, p, _TONE_MOBILE_DATA+"/config")
         elif p == "lib/arm64-v8a/libmustangdevice.so":
-            print("lib")
-            find_strings(s, p, _TONE_MOBILE_DATA+"/lib")
+            find_strings(s, p, _TONE_MOBILE_DATA+"/libmustang")
+        elif p.startswith("lib/arm64-v8a/libtone"):
+            find_strings(s, p, _TONE_MOBILE_DATA+"/libtone")
+        else:
+            _, ext = os.path.splitext(p)
+            if ext in (".xml", ".plugin", ".package", ".dex", ):
+                save_file(s, p, _TONE_MOBILE_DATA+"/other")
+            else:
+                print(f"Discarding {p}")
+
+
 
 def extract_fenderid_roots():
     dubs_prefix_regex = "DUBS_[[:alnum:]_]+"
@@ -248,11 +261,18 @@ def find_tone_mobile_json_snippets(tone_mobile_dir):
     """
    
 if __name__ == "__main__":
-    extract_product_json()
-    all_fid_roots = extract_fenderid_roots()
-    fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
-    fid_families = group_fids_into_families(fid_roots_sorted_by_length)
-    print("\n".join(sorted(fid_families.keys())))
-    print(len(fid_families.keys()))
+    if os.path.exists(_TONE_MOBILE_XAPK_PATH) is False:
+        print("",file=sys.stderr)
+        print(f"{_TONE_MOBILE_XAPK_PATH} not found",file=sys.stderr)
+        print(f"This file may need to be downloaded manually from:",file=sys.stderr)
+        print(f"https://apkpure.com/fender-tone/com.fender.tone",file=sys.stderr)
+        print("",file=sys.stderr)
+        sys.exit(1)
+    extract_metadata()
+    #all_fid_roots = extract_fenderid_roots()
+    #fid_roots_sorted_by_length = sorted(all_fid_roots,key=len)
+    #fid_families = group_fids_into_families(fid_roots_sorted_by_length)
+    #print("!\n!".join(sorted(fid_families.keys())))
+    #print(len(fid_families.keys()))
 
 
